@@ -1829,7 +1829,7 @@ function admList(){
 {const sh=show;show=function(id){const r=sh.apply(this,arguments);if(id==='hist')histSync();return r}}
 {const ar=acctRender;acctRender=function(){ar.apply(this,arguments);const b=$('acctBox');if(!b||!isAdm())return;const first=b.querySelector('.rw2');
   const btn=document.createElement('button');btn.type='button';btn.className='rw2';btn.innerHTML=`<div class="c">${IC('user')}</div><div>${L2('لوحة تحكم المشرف','Admin panel')}<small>${L2('المستخدمون والمحاولات وProوالإعلانات','Users, trials, Pro, announcements')}</small></div><span class="ar">‹</span>`;btn.onclick=()=>show('admin');if(first)first.insertAdjacentElement('beforebegin',btn)}}
-const APP_VER='42';
+const APP_VER='43';
 const sysAdd=(id,build)=>{let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className='sb';$('sysB').appendChild(e)}build(e);return e};
 const sysDel=id=>{const e=document.getElementById(id);if(e)e.remove()};
 // ===== بوابة الإنترنت: التطبيق يعمل فقط مع وجود اتصال فعلي، وإلا يتوقف بالكامل =====
@@ -3409,16 +3409,16 @@ requestAnimationFrame(frame);
     +(!adm&&!own&&me?' <button type="button" class="cmRe" data-c="'+c+'" data-u="'+escH(x.uid||'')+'" aria-label="report">⚑</button>':'')
     +(x.rn?'<div class="cmQ">↩ '+L2('رد على','Reply to')+' '+escH(x.rn)+'</div>':'')
     +'<p>'+hl(x.text)+'</p><div class="cmX">'+rx+(me&&!off?'<button type="button" class="cmRp" data-c="'+c+'">↩ '+L2('رد','Reply')+'</button>':'')+'</div></div>'};
-  el.innerHTML='<h5>💬 '+L2('التعليقات','Comments')+' ('+list.length+')</h5><div class="cmL"></div>'
+  el.innerHTML='<h5>💬 '+L2('التعليقات','Comments')+' ('+list.length+')</h5><div class="cmList"></div>'
    +(off?'<small class="cmOff">🔒 '+L2('التعليقات مقفولة على هذا المقال.','Comments are closed on this article.')+'</small>':'<div class="cmRt" hidden></div><textarea class="cmT" maxlength="500" rows="2" placeholder="'+L2('اكتب تعليقك… (@اسم لمنشن)','Write a comment… (@name to mention)')+'"></textarea><div class="cmW" hidden></div>')
    +'<div class="cmB">'+(off?'':'<button type="button" class="cmS">'+L2('إرسال','Send')+'</button>')+(adm?'<button type="button" class="cmL sec">'+(off?'🔓 '+L2('فتح التعليقات','Open comments'):'🔒 '+L2('قفل التعليقات','Close comments'))+'</button>':'')+(adm&&list.length?'<button type="button" class="cmA sec">🗑 '+L2('مسح كل التعليقات','Delete all comments')+'</button>':'')+'</div>';
-  const L=el.querySelector('.cmL');
+  const L=el.querySelector('.cmList');
   const drawL=()=>{const kids={};list.forEach(x=>{if(x.rp&&ids.has(x.rp))(kids[x.rp]=kids[x.rp]||[]).push(x)});
    L.innerHTML=list.filter(x=>!x.rp||!ids.has(x.rp)).map(r=>one(r,0)+(kids[r.id]||[]).map(k=>one(k,1)).join('')).join('')||'<small>'+L2('لا توجد تعليقات بعد — كن أول من يعلّق.','No comments yet.')+'</small>'};
   drawL();
   const rt=()=>el.querySelector('.cmRt');
   el.onclick=async e=>{const T=e.target,g=s=>T.closest(s);
-   const em=g('.cmE'),rp=g('.cmRp'),rx=g('.cmRx'),bn=g('.cmBn'),ub=g('.cmUb'),re=g('.cmRe'),d=g('.cmD'),s=g('.cmS'),al=g('.cmA'),lk=g('.cmL');
+   const em=g('.cmE'),rp=g('.cmRp'),rx=g('.cmRx'),bn=g('.cmBn'),ub=g('.cmUb'),re=g('.cmRe'),d=g('.cmD'),s=g('.cmS'),al=g('.cmA'),lk=g('button.cmL');
    const du=g('.cmDu');
    if(du){const u=du.dataset.u,mine=list.filter(z=>z.uid===u);if(!mine.length)return;if(!confirm(L2('مسح كل تعليقات الشخص ده في المقال ده ('+mine.length+')؟','Delete all this user\'s comments on this article ('+mine.length+')?')))return;
     try{await Promise.all(mine.map(z=>A.commentDel(id,z.id)));toast(L2('اتمسحوا','Deleted'));cmLoad(el)}catch(er){console.error(er);toast(L2('فشل المسح','Delete failed'))}return}
