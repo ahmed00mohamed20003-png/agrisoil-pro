@@ -1037,7 +1037,10 @@ $('prt').onclick=()=>{if(!pro&&trials<=0){$('mPay').classList.add('on');return}s
 $('prt2').onclick=()=>$('prt').onclick();
 
 // ===== المساعد والتواصل =====
-function addMsg(c,t,act){const m=$('msgs'),d=document.createElement('div');d.className='m '+c;d.textContent=t;
+function mdLite(el,t){t=String(t).replace(/^\s*[*\-]\s+/gm,'• ').replace(/^#{1,4}\s*/gm,'');
+  t.split(/(\*\*[^*\n]+\*\*)/).forEach(p=>{const m=/^\*\*([^*\n]+)\*\*$/.exec(p);
+    if(m){const b=document.createElement('b');b.textContent=m[1];el.appendChild(b)}else if(p)el.appendChild(document.createTextNode(p.replace(/\*\*/g,'')))})}
+function addMsg(c,t,act){const m=$('msgs'),d=document.createElement('div');d.className='m '+c;if(c==='b'&&/\*\*|^\s*[*\-]\s|^#/m.test(String(t)))mdLite(d,t);else d.textContent=t;
  if(act){const b=document.createElement('button');b.className='sec';b.style.cssText='display:block;margin-top:8px;width:100%';b.textContent=act[0];b.onclick=act[1];d.appendChild(b)}
  m.appendChild(d);m.scrollTop=m.scrollHeight;if(lang!=='ar')tr();return d}
 function fb(q){const a=LAST;if(!a)return 'شغّل التحليل أولاً.';
@@ -1825,7 +1828,7 @@ function admList(){
 {const sh=show;show=function(id){const r=sh.apply(this,arguments);if(id==='hist')histSync();return r}}
 {const ar=acctRender;acctRender=function(){ar.apply(this,arguments);const b=$('acctBox');if(!b||!isAdm())return;const first=b.querySelector('.rw2');
   const btn=document.createElement('button');btn.type='button';btn.className='rw2';btn.innerHTML=`<div class="c">${IC('user')}</div><div>${L2('لوحة تحكم المشرف','Admin panel')}<small>${L2('المستخدمون والمحاولات وProوالإعلانات','Users, trials, Pro, announcements')}</small></div><span class="ar">‹</span>`;btn.onclick=()=>show('admin');if(first)first.insertAdjacentElement('beforebegin',btn)}}
-const APP_VER='37';
+const APP_VER='38';
 const sysAdd=(id,build)=>{let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className='sb';$('sysB').appendChild(e)}build(e);return e};
 const sysDel=id=>{const e=document.getElementById(id);if(e)e.remove()};
 // ===== بوابة الإنترنت: التطبيق يعمل فقط مع وجود اتصال فعلي، وإلا يتوقف بالكامل =====
