@@ -740,7 +740,7 @@ $('vRe').onclick=async()=>{if(VCD)return;const m=$('vMsg');
 $('vOut').onclick=()=>{verClose();if(window.NamaaAuth)NamaaAuth.out()};
 window.onUser=(u,d,err)=>{
   AUTH_READY=true;if(VPOLL||$('mVer').classList.contains('on'))verClose();
-  if(!u||!d){USER=null;UPH='';pro=false;trials=0;NOTS=[];nBadge();badge();greet();
+  if(!u||!d){USER=null;UPH='';pro=false;trials=0;NOTS=[];UN=[];try{if(UNW){UNW();UNW=null}}catch(e){}nBadge();badge();greet();
     $('mAuth').classList.add('on');
     $('acct').style.display='none';authUI();
     if(u&&!d){const off=!navigator.onLine||(err&&(err.code==='unavailable'||/offline|network|unavailable/i.test(err.message||'')));
@@ -1775,14 +1775,16 @@ dpRender();
 // ===== لوحة تحكم المشرف =====
 const ADMINS=['ahmed00mohamed20003@gmail.com'];
 const isAdm=()=>!!(USER&&USER.email&&ADMINS.includes(String(USER.email).toLowerCase()));
-let ADM={rows:[],q:''};
+let ADM={rows:[],q:'',st:{}};
+const stOf=id=>{const k=(ADM.st&&ADM.st[id])||{},n=Math.min(5,+k.n||0);return{n,ban:k.ban===true||n>=5}};
 async function admRender(){
  const b=$('admBox');if(!b)return;const A=window.NamaaAuth;{const h=$('p-admin').querySelector('h3');if(h)h.textContent='🛠️ '+L2('لوحة تحكم المشرف','Admin panel')}
  if(!isAdm()||!A||!A.adminUsers){b.innerHTML=`<div class="badge er">${L2('هذه الصفحة للمشرف فقط.','Admin only.')}</div>`;return}
  b.innerHTML=`<div id="admStat" class="mut">${L2('جارٍ التحميل…','Loading…')}</div>`;
  try{ADM.rows=await A.adminUsers()}catch(e){console.error(e);b.innerHTML=`<div class="badge er">${L2('غير مصرّح أو القواعد غير منشورة. سجّل الدخول بحساب Google (إيميل موثّق) وتأكد من نشر قواعد Firestore الأخيرة.','Not authorized or rules not published. Sign in with Google (verified email) and publish the latest rules.')}</div>`;return}
- const R=ADM.rows,pr=R.filter(x=>x.pro).length;
- b.innerHTML=`<div class="kpis"><div class="kpi"><span>${L2('المستخدمون','Users')}</span><b>${R.length}</b></div><div class="kpi"><span>Pro</span><b>${pr}</b></div><div class="kpi"><span>${L2('محاولات صفرية','Out of trials')}</span><b>${R.filter(x=>!x.pro&&x.trials<=0).length}</b></div></div>
+ ADM.st={};ADM.stErr=false;try{(await A.strikesAll()).forEach(k=>{ADM.st[k.id]=k})}catch(e){console.error(e);ADM.stErr=true}
+ const R=ADM.rows,pr=R.filter(x=>x.pro).length,nb=R.filter(x=>stOf(x.id).ban).length;
+ b.innerHTML=`<div class="kpis"><div class="kpi"><span>${L2('المستخدمون','Users')}</span><b>${R.length}</b></div><div class="kpi"><span>Pro</span><b>${pr}</b></div><div class="kpi"><span>${L2('محاولات صفرية','Out of trials')}</span><b>${R.filter(x=>!x.pro&&x.trials<=0).length}</b></div><div class="kpi"><span>🚫 ${L2('محظورون','Banned')}</span><b>${nb}</b></div></div>${ADM.stErr?`<div class="badge er" style="margin-top:8px">${L2('تعذّر قراءة الحظر — انشر قواعد Firestore v8.','Cannot read bans — publish Firestore rules v8.')}</div>`:''}
  <h3 style="margin-top:14px">📊 ${L2('الزوار والنشاط','Visitors & activity')} <button type="button" class="sec" id="admRef" style="padding:2px 10px;font-size:.75rem">↻</button></h3><div id="admLive" class="mut">${L2('جارٍ التحميل…','Loading…')}</div>
  <div class="f" style="margin:10px 0"><label>${L2('بحث بالإيميل','Search by email')}</label><input id="admQ" type="text" dir="ltr" value="${escH(ADM.q)}"></div><div id="admList"></div>
  <h3 style="margin-top:18px">📢 ${L2('إشعار لكل المستخدمين','Notification for all users')}</h3>
@@ -1815,10 +1817,15 @@ async function admLive(){
  catch(e){console.error(e);el.innerHTML=`<div class="badge er">${L2('تعذّر القراءة — انشر قواعد Firestore الأخيرة.','Cannot read — publish the latest Firestore rules.')}</div>`}}
 function admList(){
  const l=$('admList');if(!l)return;const q=ADM.q.trim().toLowerCase(),R=ADM.rows.filter(x=>!q||String(x.email||'').toLowerCase().includes(q)).slice(0,60);
- l.innerHTML=R.length?R.map(x=>`<div class="admU" data-u="${escH(x.id)}" style="padding:10px 0;border-bottom:1px solid var(--bd,#ffffff22)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span dir="ltr" style="font-size:.82rem;word-break:break-all">${escH(x.email||x.id)}</span><span class="badge ${x.pro?'ok':'wn'}" style="margin:0;padding:2px 8px">${x.pro?'PRO':(x.trials||0)+' '+L2('محاولة','trials')}</span></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="sec" data-a="+5">+5</button><button type="button" class="sec" data-a="+20">+20</button><button type="button" class="sec" data-a="set">${L2('تحديد رقم','Set')}</button><button type="button" class="sec" data-a="pro">${x.pro?L2('إلغاء Pro','Remove Pro'):L2('تفعيل Pro','Make Pro')}</button></div></div>`).join(''):`<p class="mut">${L2('لا نتائج','No results')}</p>`;
+ l.innerHTML=R.length?R.map(x=>`<div class="admU" data-u="${escH(x.id)}" style="padding:10px 0;border-bottom:1px solid var(--bd,#ffffff22)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span dir="ltr" style="font-size:.82rem;word-break:break-all">${escH(x.email||x.id)}</span><span class="badge ${x.pro?'ok':'wn'}" style="margin:0;padding:2px 8px">${x.pro?'PRO':(x.trials||0)+' '+L2('محاولة','trials')}</span></div>${(()=>{const k=stOf(x.id);return k.ban?`<div style="margin-top:6px;font-size:.8rem;color:#ff8a80;font-weight:700">🚫 ${L2('محظور','Banned')}</div>`:k.n?`<div style="margin-top:6px;font-size:.8rem;color:#ffd166;font-weight:700">⚠️ ${L2('اتحذّر '+k.n+' من 5','Warned '+k.n+' of 5')}</div>`:`<div class="mut" style="margin-top:6px;font-size:.78rem">✅ ${L2('نظيف — ما اتحذّرش','Clean — no warnings')}</div>`})()}
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="sec" data-a="+5">+5</button><button type="button" class="sec" data-a="+20">+20</button><button type="button" class="sec" data-a="set">${L2('تحديد رقم','Set')}</button><button type="button" class="sec" data-a="pro">${x.pro?L2('إلغاء Pro','Remove Pro'):L2('تفعيل Pro','Make Pro')}</button>${stOf(x.id).ban?`<button type="button" class="sec" data-a="unban">✅ ${L2('فك الحظر','Unban')}</button>`:`<button type="button" class="sec" data-a="ban">🚫 ${L2('حظر','Ban')}</button>`}${!stOf(x.id).ban&&stOf(x.id).n?`<button type="button" class="sec" data-a="clr">${L2('تصفير التحذيرات','Clear warnings')}</button>`:''}</div></div>`).join(''):`<p class="mut">${L2('لا نتائج','No results')}</p>`;
  l.querySelectorAll('.admU').forEach(d=>d.querySelectorAll('[data-a]').forEach(btn=>btn.onclick=async()=>{
   const x=ADM.rows.find(r=>r.id===d.dataset.u);if(!x)return;let up=null;const a=btn.dataset.a;
+  if(a==='ban'||a==='unban'||a==='clr'){const msg=a==='ban'?L2('حظر ','Ban '):a==='unban'?L2('فك الحظر عن ','Unban '):L2('تصفير تحذيرات ','Clear warnings of ');
+   if(!confirm(msg+(x.email||x.id)+'؟'))return;
+   try{const ban=a==='ban';await NamaaAuth.strikeSet(x.id,x.email||'',ban);ADM.st[x.id]={id:x.id,n:ban?5:0,ban};admList();
+    const nb=ADM.rows.filter(r=>stOf(r.id).ban).length,kp=document.querySelectorAll('#admBox .kpi b');if(kp[3])kp[3].textContent=nb}
+   catch(e){console.error(e);alert(L2('تعذّر الحفظ — انشر قواعد Firestore v8.','Failed — publish Firestore rules v8.'))}return}
   if(a==='+5'||a==='+20')up={trials:Math.min(100000,(x.trials||0)+(a==='+5'?5:20))};
   else if(a==='set'){const v=prompt(L2('عدد المحاولات الجديد:','New trials number:'),String(x.trials||0));if(v===null)return;const n=Math.round(+v);if(!(n>=0&&n<=100000)){alert(L2('رقم غير صحيح','Invalid'));return}up={trials:n}}
   else{if(!confirm((x.pro?L2('إلغاء Pro عن ','Remove Pro from '):L2('تفعيل Pro لـ ','Make Pro: '))+(x.email||x.id)+'؟'))return;up={pro:!x.pro}}
@@ -1829,7 +1836,7 @@ function admList(){
 {const sh=show;show=function(id){const r=sh.apply(this,arguments);if(id==='hist')histSync();return r}}
 {const ar=acctRender;acctRender=function(){ar.apply(this,arguments);const b=$('acctBox');if(!b||!isAdm())return;const first=b.querySelector('.rw2');
   const btn=document.createElement('button');btn.type='button';btn.className='rw2';btn.innerHTML=`<div class="c">${IC('user')}</div><div>${L2('لوحة تحكم المشرف','Admin panel')}<small>${L2('المستخدمون والمحاولات وProوالإعلانات','Users, trials, Pro, announcements')}</small></div><span class="ar">‹</span>`;btn.onclick=()=>show('admin');if(first)first.insertAdjacentElement('beforebegin',btn)}}
-const APP_VER='43';
+const APP_VER='45';
 const sysAdd=(id,build)=>{let e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className='sb';$('sysB').appendChild(e)}build(e);return e};
 const sysDel=id=>{const e=document.getElementById(id);if(e)e.remove()};
 // ===== بوابة الإنترنت: التطبيق يعمل فقط مع وجود اتصال فعلي، وإلا يتوقف بالكامل =====
@@ -1869,7 +1876,7 @@ async function updCheck(force){
     const t=await r.text(),m=t.match(new RegExp("const APP_VER"+"='([0-9.\\-]+)'"));
     if(m&&m[1]!==APP_VER){UPD_SHOWN=true;updUI()}}catch(e){}}
 // ===== مركز الإشعارات: مجموعة notices (أو الإعلان القديم config/app) =====
-let NOTS=[],NFIRST=true;
+let NOTS=[],NFIRST=true,UN=[],UNW=null,UNF=true,NSHOWN=[];
 const nSeen=()=>{try{return new Set(JSON.parse(store('qSeenN')||'[]'))}catch(e){return new Set()}};
 const nUnread=()=>{const s=nSeen();return NOTS.filter(n=>!s.has(n.id))};
 const nTxt=n=>String((lang==='en'&&n.msgEn)?n.msgEn:n.msg||'').slice(0,300);
@@ -1880,18 +1887,28 @@ async function nPush(list){const t=L2('قوت','Qout'),body=list.length>1?L2('ل
   if(!document.hidden){toast('🔔 '+body);return}
   try{if('Notification' in window&&Notification.permission==='granted'){const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
     if(reg&&reg.showNotification)reg.showNotification(t,{body,tag:'qout-n',icon:'icon-192.png'});else new Notification(t,{body})}}catch(e){}}
+const unItems=()=>UN.map(x=>{const tt=x.t&&x.t.toMillis?x.t.toMillis():Date.now(),w=x.k==='reply'?L2('رد على تعليقك','replied to your comment'):L2('ذكرك في تعليق','mentioned you');
+  const m='💬 '+(x.fn||L2('مستخدم','A user'))+' '+w+(x.at?(' '+L2('في','on')+' «'+x.at+'»'):'')+': '+x.tx;return{id:'u-'+x.id,msg:m,msgEn:m,t:tt}});
+function nMerge(){const old=new Set(NOTS.map(n=>n.id)),seen=nSeen();
+  NOTS=NOTS.filter(n=>!String(n.id).startsWith('u-')).concat(unItems());NOTS.sort((a,b)=>(b.t||0)-(a.t||0));
+  const fresh=NOTS.filter(n=>String(n.id).startsWith('u-')&&!old.has(n.id)&&!seen.has(n.id));nBadge();
+  if(fresh.length){if(UNF){if(!document.hidden)toast('🔔 '+L2('لديك '+fresh.length+' إشعار جديد','You have '+fresh.length+' new notification(s)'))}else nPush(fresh)}
+  UNF=false}
+function nWatch(){try{if(UNW){UNW();UNW=null}UNF=true;if(window.NamaaAuth&&NamaaAuth.notifsWatch)UNW=NamaaAuth.notifsWatch(a=>{UN=a;nMerge()})}catch(e){console.error(e)}}
+async function nClose(){$('mNot').classList.remove('on');const ids=NSHOWN.slice();NSHOWN=[];if(!ids.length)return;
+  UN=UN.filter(x=>!ids.includes(x.id));nMerge();
+  if(window.NamaaAuth&&NamaaAuth.notifDel)ids.forEach(i=>NamaaAuth.notifDel(i).catch(()=>{}))}
 async function nLoad(){if(!USER||!window.NamaaAuth||!NamaaAuth.notices)return;
   try{let l=(await NamaaAuth.notices()).filter(n=>n.msg&&!(n.until&&Date.now()>Date.parse(n.until)+864e5));
     try{const c=await NamaaAuth.config();if(c&&c.msg&&!(c.until&&Date.now()>Date.parse(c.until)+864e5)){const k=String(c.id||c.msg).slice(0,80),id='cfg-'+k;
       if(!l.some(x=>x.id===id)){l.push({id,msg:c.msg,msgEn:c.msgEn||'',t:+c.id||0,legacy:1});if(store('agriAnn')===k){const s=nSeen();s.add(id);store('qSeenN',JSON.stringify([...s].slice(-100)))}}}}catch(e){}
-    try{if(NamaaAuth.myNotifs)(await NamaaAuth.myNotifs()).forEach(x=>{const tt=x.t&&x.t.toMillis?x.t.toMillis():0,w=x.k==='reply'?L2('رد على تعليقك','replied to your comment'):L2('ذكرك في تعليق','mentioned you');
-      const m='💬 '+(x.fn||L2('مستخدم','A user'))+' '+w+(x.at?(' '+L2('في','on')+' «'+x.at+'»'):'')+': '+x.tx;l.push({id:'u-'+x.id,msg:m,msgEn:m,t:tt})})}catch(e){}
+    unItems().forEach(x=>l.push(x));
     l.sort((a,b)=>(b.t||0)-(a.t||0));
     const old=new Set(NOTS.map(n=>n.id)),seen=nSeen(),fresh=l.filter(n=>!old.has(n.id)&&!seen.has(n.id));
     NOTS=l;nBadge();
     if(fresh.length){if(NFIRST){if(!document.hidden)toast('🔔 '+L2('لديك '+fresh.length+' إشعار جديد','You have '+fresh.length+' new notification(s)'))}else nPush(fresh)}
     NFIRST=false}catch(e){console.error(e)}}
-function nOpen(){const seen=nSeen(),un=new Set(nUnread().map(n=>n.id));
+function nOpen(){const seen=nSeen(),un=new Set(nUnread().map(n=>n.id));NSHOWN=NOTS.filter(n=>String(n.id).startsWith('u-')).map(n=>String(n.id).slice(2));
   $('nT').textContent='🔔 '+L2('الإشعارات','Notifications');
   $('nL').innerHTML=NOTS.length?NOTS.map(n=>`<div class="nIt${un.has(n.id)?' nw':''}"><small>${n.t?new Date(+n.t).toLocaleString(lang==='en'?'en-GB':'ar-EG',{dateStyle:'medium',timeStyle:'short'}):''}${un.has(n.id)?' · '+L2('جديد','New'):''}</small>${escH(nTxt(n))}</div>`).join(''):`<p class="mut" style="font-size:.85rem">${L2('لا توجد إشعارات.','No notifications.')}</p>`;
   NOTS.forEach(n=>seen.add(n.id));store('qSeenN',JSON.stringify([...seen].slice(-100)));nBadge();try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'clear'})}catch(e){}
@@ -1902,7 +1919,7 @@ function nOpen(){const seen=nSeen(),un=new Set(nUnread().map(n=>n.id));
     else pm.innerHTML=`<p class="mut" style="font-size:.74rem;margin:0">🔕 ${L2('التنبيهات محظورة من إعدادات المتصفح — فعّلها من إعدادات الموقع.','Alerts are blocked — enable them in the site settings.')}</p>`;
     if($('nAsk'))$('nAsk').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}if(Notification.permission==='granted')await pushEnsure();nOpen()}}
   $('mNot').classList.add('on')}
-$('bellB').onclick=nOpen;$('nX').onclick=()=>$('mNot').classList.remove('on');$('mNot').addEventListener('click',e=>{if(e.target===$('mNot'))$('mNot').classList.remove('on')});
+$('bellB').onclick=nOpen;$('nX').onclick=nClose;$('mNot').addEventListener('click',e=>{if(e.target===$('mNot'))nClose()});
 const VAPID_PUB='BI9H6P__F3c93iVHkEuM-JP_i8grPAUzdMrOmNu0dmUx90liW6dAZzD4QYqp5vfHVjTpcBFMMMifcUvyW-tlqdE';
 const pushOk=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)&&/^https:$/.test(location.protocol);
 const u8=b=>Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(b.length/4)*4,'=')),c=>c.charCodeAt(0));
@@ -1918,7 +1935,7 @@ async function pushSend(title,body){const A=window.NamaaAuth,tk=await A.token();
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));sent+=j.sent||0;fail+=j.failed||0;(j.dead||[]).forEach(x=>dead.push(x));if(j.next==null)break;off=j.next}
   if(A.delPush)dead.forEach(id=>A.delPush(id).catch(()=>{}));return{sent,fail}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.type;if(t==='nload'&&USER)nLoad();else if(t==='nopen'&&USER){nLoad().then(()=>nOpen())}});
-function annCheck(){NFIRST=true;NOTS=[];nLoad();pushEnsure()}
+function annCheck(){NFIRST=true;NOTS=[];UN=[];nLoad();nWatch();pushEnsure()}
 setInterval(()=>{if(USER)nLoad()},180000);
 addEventListener('offline',()=>{NET_OK=false;gateUI()});
 addEventListener('online',()=>netCheck());
@@ -3073,6 +3090,9 @@ navLbl();navUI('home');homeRender();
    const s=e.state||{};if(s.z)return;
    if((s.q||HOME)===cur)return;show(s.q||HOME,true)});
  window.pushZ=()=>{try{history.pushState({z:1,q:cur||HOME},'')}catch(e){}};
+ // تفتح على نفس الصفحة بعد إعادة التحميل (لمدة 6 ساعات)
+ const KP='qPg',_s2=show;show=function(id,pop){const r=_s2(id,pop);try{if(id!=='admin'&&id!=='res')localStorage.setItem(KP,JSON.stringify({p:id,t:Date.now()}))}catch(e){}return r};
+ window.addEventListener('load',()=>setTimeout(()=>{try{const o=JSON.parse(localStorage.getItem(KP)||'null');if(o&&o.p&&Date.now()-o.t<216e5&&o.p!==HOME&&document.getElementById('p-'+o.p)&&!['admin','res'].includes(o.p))show(o.p)}catch(e){}},60));
 }
 
 // ===== قائمة الأدوات + تثبيت التطبيق =====
@@ -3160,7 +3180,7 @@ s.onclick=hide;setTimeout(hide,4600);
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail,updateProfile,sendEmailVerification,reload} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,serverTimestamp,collection,addDoc,query,orderBy,limit,getDocs,deleteDoc,where} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,updateDoc,serverTimestamp,collection,addDoc,query,orderBy,limit,getDocs,deleteDoc,where,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // >>> الصق هنا إعدادات Firebase بتاعتك (Project settings > Your apps > Web app) <<<
 const firebaseConfig={
@@ -3215,6 +3235,10 @@ if(!firebaseConfig.apiKey.startsWith('PASTE')){
       if(rp&&rp.rp){d.rp=String(rp.rp).slice(0,40);d.rn=String(rp.rn||'').slice(0,60);d.rf=String(rp.rf||'').slice(0,60)}
       return addDoc(collection(db,'articles',String(aid),'comments'),d)},
     commentDel:(aid,cid)=>deleteDoc(doc(db,'articles',String(aid),'comments',String(cid))),
+    commentsWatch:(aid,cb)=>onSnapshot(query(collection(db,'articles',String(aid),'comments'),orderBy('t','asc'),limit(100)),s=>cb(s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}))),e=>console.error(e)),
+    rxWatch:(aid,cb)=>onSnapshot(query(collection(db,'articles',String(aid),'rx'),limit(500)),s=>cb(s.docs.map(x=>({id:x.id,m:x.data().m||{}}))),e=>console.error(e)),
+    notifsWatch:cb=>{const u=auth.currentUser;if(!u)return()=>{};return onSnapshot(query(collection(db,'notifs',u.uid,'items'),orderBy('t','desc'),limit(30)),s=>cb(s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}))),e=>console.error(e))},
+    notifDel:id=>{const u=auth.currentUser;if(!u)return Promise.reject(new Error('no user'));return deleteDoc(doc(db,'notifs',u.uid,'items',String(id)))},
     rxAll:async aid=>(await getDocs(query(collection(db,'articles',String(aid),'rx'),limit(500)))).docs.map(x=>({id:x.id,m:x.data().m||{}})),
     rxSet:(aid,m)=>{const u=auth.currentUser;if(!u)throw new Error('no user');return setDoc(doc(db,'articles',String(aid),'rx',u.uid),{m,t:serverTimestamp()})},
     notifAdd:(uid,d)=>{const u=auth.currentUser;if(!u)throw new Error('no user');return addDoc(collection(db,'notifs',String(uid),'items'),{k:d.k==='reply'?'reply':'mention',fu:u.uid,fn:String(u.displayName||'').slice(0,60),aid:String(d.aid).slice(0,60),at:String(d.at||'').slice(0,100),tx:String(d.tx||'').slice(0,120),t:serverTimestamp()})},
@@ -3389,16 +3413,16 @@ requestAnimationFrame(frame);
   let b=$('banScr');if(!b){b=document.createElement('div');b.id='banScr';document.body.appendChild(b)}
   b.innerHTML='<div class="card"><h3>🚫 '+L2('تم حظر حسابك','Your account is banned')+'</h3><p>'+L2('تم حظر حسابك من منصة قوت بسبب تكرار استخدام ألفاظ غير لائقة (5 تحذيرات). لو شايف إن ده حصل بالغلط، تواصل مع إدارة المنصة.','Your account was banned from Qout for repeated inappropriate language (5 warnings). If you think this is a mistake, contact the platform admin.')+'</p></div>';b.className='on'}
  window.qBan=qBan;
- async function cmLoad(el){const A=window.NamaaAuth,id=el.dataset.id;if(!A||!A.comments)return;
+ async function cmLoad(el){const A=window.NamaaAuth,id=el.dataset.id;if(!A||!A.comments)return;if(el._un)el._un();
   el.innerHTML='<small>'+L2('جارٍ تحميل التعليقات…','Loading comments…')+'</small>';
   let list=[],rxA=[];
   try{[list,rxA]=await Promise.all([A.comments(id),A.rxAll?A.rxAll(id).catch(()=>[]):[]])}catch(e){console.error(e);el.innerHTML='<small>'+L2('تعذّر تحميل التعليقات.','Could not load comments.')+'</small>';return}
   const me=A.uid?A.uid():null,adm=isAdm(),ar=(ART||[]).find(z=>z.id===id),off=!!(ar&&ar.cmOff);
   const bans={},reps={};
   if(adm){try{(await A.strikesAll()).forEach(s=>{if((+s.n||0)>=5||s.ban)bans[s.id]=1})}catch(e){}try{(await A.reports(id)).forEach(r=>{reps[r.cid]=(reps[r.cid]||0)+1})}catch(e){}}
-  const S={reply:null,mine:Object.assign({},(rxA.find(x=>x.id===me)||{}).m||{})},cnt={};
-  rxA.forEach(d=>{if(d.id===me)return;const m=d.m||{};for(const c in m){if(EMO.includes(m[c])){cnt[c]=cnt[c]||{};cnt[c][m[c]]=(cnt[c][m[c]]||0)+1}}});
-  const names=[...new Set(list.map(x=>x.name).filter(Boolean))].sort((a,b)=>b.length-a.length),ids=new Set(list.map(x=>x.id));
+  const S={reply:null,mine:Object.assign({},(rxA.find(x=>x.id===me)||{}).m||{})};let cnt={};
+  const rxCalc=()=>{cnt={};rxA.forEach(d=>{if(d.id===me)return;const m=d.m||{};for(const c in m){if(EMO.includes(m[c])){cnt[c]=cnt[c]||{};cnt[c][m[c]]=(cnt[c][m[c]]||0)+1}}})};rxCalc();
+  const nmOf=l=>[...new Set(l.map(x=>x.name).filter(Boolean))].sort((a,b)=>b.length-a.length);let names=nmOf(list),ids=new Set(list.map(x=>x.id));
   const hl=t=>{let s=escH(String(t||''));names.forEach(n=>{const k='@'+escH(n);if(s.includes(k))s=s.split(k).join('<span class="cmM">'+k+'</span>')});return s};
   const one=(x,sub)=>{const t=x.t&&x.t.toMillis?x.t.toMillis():0,own=me&&x.uid===me,c=escH(x.id);
    const rx=EMO.map(e=>{const n=((cnt[x.id]||{})[e]||0)+(S.mine[x.id]===e?1:0);return '<button type="button" class="cmE'+(S.mine[x.id]===e?' on':'')+'" data-c="'+c+'" data-e="'+e+'">'+e+(n?' <i>'+n+'</i>':'')+'</button>'}).join('');
@@ -3416,6 +3440,9 @@ requestAnimationFrame(frame);
   const drawL=()=>{const kids={};list.forEach(x=>{if(x.rp&&ids.has(x.rp))(kids[x.rp]=kids[x.rp]||[]).push(x)});
    L.innerHTML=list.filter(x=>!x.rp||!ids.has(x.rp)).map(r=>one(r,0)+(kids[r.id]||[]).map(k=>one(k,1)).join('')).join('')||'<small>'+L2('لا توجد تعليقات بعد — كن أول من يعلّق.','No comments yet.')+'</small>'};
   drawL();
+  const subs=[],stop=()=>{subs.splice(0).forEach(u=>{try{u()}catch(e){}});el._un=null};el._un=stop;
+  try{if(A.commentsWatch)subs.push(A.commentsWatch(id,nl=>{if(!el.isConnected){stop();return}list=nl;ids=new Set(list.map(x=>x.id));names=nmOf(list);const h=el.querySelector('h5');if(h)h.textContent='💬 '+L2('التعليقات','Comments')+' ('+list.length+')';drawL()}));
+   if(A.rxWatch)subs.push(A.rxWatch(id,arr=>{if(!el.isConnected){stop();return}rxA=arr;rxCalc();drawL()}))}catch(e){console.error(e)}
   const rt=()=>el.querySelector('.cmRt');
   el.onclick=async e=>{const T=e.target,g=s=>T.closest(s);
    const em=g('.cmE'),rp=g('.cmRp'),rx=g('.cmRx'),bn=g('.cmBn'),ub=g('.cmUb'),re=g('.cmRe'),d=g('.cmD'),s=g('.cmS'),al=g('.cmA'),lk=g('button.cmL');
