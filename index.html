@@ -194,6 +194,32 @@ h1.qbig{color:#f6f0de;font-weight:700;font-size:2.5rem;line-height:1.3;max-width
 .qrec small{color:#e8c470;font-size:.76rem}.qrec b{display:block;font-size:1.1rem;margin:2px 0}
 .hm .sc2{margin:8px 2px 0}
 @media(min-width:900px){.hm .qhero{min-height:640px;margin:-14px 0 0;border-radius:28px}.qhero:before{background:linear-gradient(270deg,rgba(8,21,15,.86) 0%,rgba(8,21,15,.55) 35%,rgba(8,21,15,.08) 62%,rgba(8,21,15,0) 70%),linear-gradient(180deg,rgba(8,21,15,.6) 0%,rgba(8,21,15,0) 25%,rgba(8,21,15,.5) 100%)}.qhb{padding-bottom:70px;max-width:560px}.qtools{grid-template-columns:repeat(3,1fr)}.qsh{margin-top:-60px}}
+
+/* QX inner pages: banner */
+#qtb{position:relative;overflow:hidden;gap:12px;align-items:flex-start;margin:-14px -14px 0;padding:20px 20px 60px;background:#08150f;color:#f6f0de;border-radius:0 0 28px 28px;min-height:150px}
+#qtb:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(8,21,15,.7) 0%,rgba(8,21,15,.3) 45%,rgba(8,21,15,.92) 100%)}
+#qtb>*{position:relative;z-index:1}
+#qtb button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(8,21,15,.45);color:#f6f0de;backdrop-filter:blur(8px)}
+#qtb b{font-size:1.5rem;font-weight:700;line-height:1.3;padding-top:4px}
+#qtb:after{content:"";position:absolute;z-index:2;bottom:50px;inset-inline-start:10px;font-size:9px;color:rgba(255,255,255,.7);direction:ltr}
+body:not(.pg-home):not(.pg-tools):not(.pg-acct) .pn.on,body.pg-tools .pn.on,body.pg-acct .pn.on{position:relative;z-index:3;margin-top:-28px}
+body.pg-soil #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-soil.jpg) center/cover no-repeat}
+body.pg-soil #qtb{background:#08150f url(qx-soil.jpg) center/cover no-repeat}body.pg-soil #qtb:after{content:"Photo: USDA NRCS · public domain"}
+body.pg-water #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-irr.jpg) center/cover no-repeat}
+body.pg-water #qtb{background:#08150f url(qx-irr.jpg) center/cover no-repeat}body.pg-water #qtb:after{content:"Photo: Hugh Venables · CC BY-SA 2.0"}
+body.pg-fert #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-fert.jpg) center/cover no-repeat}
+body.pg-fert #qtb{background:#08150f url(qx-fert.jpg) center/cover no-repeat}body.pg-fert #qtb:after{content:"Photo: USDA NRCS · public domain"}
+body.pg-salt #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-v1.jpg) center/cover no-repeat}
+body.pg-salt #qtb{background:#08150f url(qx-v1.jpg) center/cover no-repeat}body.pg-salt #qtb:after{content:"Photo: Doaa Adel · CC BY-SA 4.0"}
+body.pg-crop #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-v2.jpg) center/cover no-repeat}
+body.pg-crop #qtb{background:#08150f url(qx-v2.jpg) center/cover no-repeat}body.pg-crop #qtb:after{content:"Photo: Doaa Adel · CC BY-SA 4.0"}
+body.pg-map #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-v3.jpg) center/cover no-repeat}
+body.pg-map #qtb{background:#08150f url(qx-v3.jpg) center/cover no-repeat}body.pg-map #qtb:after{content:"Photo: NASA · Nile Delta from ISS · public domain"}
+body.pg-sat #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-v3.jpg) center/cover no-repeat}
+body.pg-sat #qtb{background:#08150f url(qx-v3.jpg) center/cover no-repeat}body.pg-sat #qtb:after{content:"Photo: NASA · Nile Delta from ISS · public domain"}
+body.pg-pest #qtb{background:linear-gradient(0deg,#08150f,#08150f),#08150f url(qx-v4.jpg) center/cover no-repeat}
+body.pg-pest #qtb{background:#08150f url(qx-v4.jpg) center/cover no-repeat}body.pg-pest #qtb:after{content:"Photo: Doaa Adel · CC BY-SA 4.0"}
+.tiles{position:relative;z-index:4;margin-bottom:34px!important}
 </style>
 </head>
 <body>
